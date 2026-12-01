@@ -100,12 +100,34 @@ router.get("/", authMiddleware, async (req, res) => {
   }
 });
 
-// delete orders
+// Delete Order
 router.delete("/:id", authMiddleware, async (req, res) => {
   try {
-    const order = await Order.findByIdAndDelete(req.params.id);
-    if (!order) return res.status(404).json({ error: "Order not found" });
-    res.json({ message: "Order deleted" });
+    // Find the order first
+    const order = await Order.findById(req.params.id);
+
+    if (!order) {
+      return res.status(404).json({ error: "Order not found" });
+    }
+
+    // Restore stock for each product
+    for (const item of order.items) {
+      await Product.findByIdAndUpdate(item.productId, {
+        $inc: { stockBottles: item.qtyBottles },
+      });
+    }
+
+    // Restore customer's balance
+    await Customer.findByIdAndUpdate(order.customerId, {
+      $inc: { currentBalance: -order.outstandingBalance },
+    });
+
+    // Delete the order
+    await Order.findByIdAndDelete(order._id);
+
+    res.json({
+      message: "Order deleted successfully",
+    });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

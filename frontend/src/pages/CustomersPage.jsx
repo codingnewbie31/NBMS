@@ -20,6 +20,7 @@ import {
   Wallet,
   History,
 } from "lucide-react";
+import customerService from "../services/customerService";
 import api from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import {
@@ -61,13 +62,13 @@ export default function CustomersPage() {
     area: "",
   });
 
-  // Preserved API calls
+  // Load customers
   const fetchCustomers = async () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await api.get("/customers");
-      setCustomers(res.data);
+      const data = await customerService.getAll();
+      setCustomers(data);
     } catch (err) {
       console.error(err);
       setError("Failed to load customers. Please try again.");
@@ -110,13 +111,18 @@ export default function CustomersPage() {
     e.preventDefault();
     try {
       if (editingCustomer) {
-        await api.put(`/customers/${editingCustomer._id}`, form);
+        await customerService.update(editingCustomer._id, form);
       } else {
-        await api.post("/customers", form);
+        await customerService.create(form);
       }
       setShowForm(false);
       setEditingCustomer(null);
-      setForm({ customerName: "", businessName: "", phoneNumber: "", area: "" });
+      setForm({
+        customerName: "",
+        businessName: "",
+        phoneNumber: "",
+        area: "",
+      });
       fetchCustomers();
     } catch (err) {
       alert(err.response?.data?.error || "Something went wrong");
@@ -156,7 +162,7 @@ export default function CustomersPage() {
 
   const handleDelete = async (id) => {
     try {
-      await api.delete(`/customers/${id}`);
+      await customerService.remove(id);
       setCustomers(customers.filter((c) => c._id !== id));
       setDeleteId(null);
     } catch (err) {
@@ -190,7 +196,7 @@ export default function CustomersPage() {
     const withBalance = customers.filter((c) => c.currentBalance > 0).length;
     const totalOutstanding = customers.reduce(
       (sum, c) => sum + (c.currentBalance || 0),
-      0
+      0,
     );
     const noBalance = customers.filter((c) => c.currentBalance === 0).length;
 
@@ -379,10 +385,7 @@ export default function CustomersPage() {
         </Card>
 
         {/* Payment History */}
-        <Card
-          title="Payment History"
-          icon={History}
-        >
+        <Card title="Payment History" icon={History}>
           {payments.length === 0 ? (
             <EmptyState
               icon={History}
@@ -451,7 +454,10 @@ export default function CustomersPage() {
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-5 md:grid-cols-2">
+          <form
+            onSubmit={handleSubmit}
+            className="grid grid-cols-1 gap-5 md:grid-cols-2"
+          >
             <div>
               <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500">
                 Customer Name
@@ -500,7 +506,11 @@ export default function CustomersPage() {
               />
             </div>
             <div className="flex gap-3 md:col-span-2">
-              <Button type="submit" variant="primary" icon={editingCustomer ? Edit : UserPlus}>
+              <Button
+                type="submit"
+                variant="primary"
+                icon={editingCustomer ? Edit : UserPlus}
+              >
                 {editingCustomer ? "Update Customer" : "Save Customer"}
               </Button>
               <Button type="button" variant="secondary" onClick={handleCancel}>

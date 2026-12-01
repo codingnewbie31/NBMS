@@ -2,11 +2,7 @@
 import { useState, useEffect, useMemo } from "react";
 import {
   Plus,
-  AlertTriangle,
-  PackageSearch,
   Receipt,
-  TrendingDown,
-  Calendar,
 } from "lucide-react";
 import api from "../services/api";
 import { useAuth } from "../context/AuthContext";
@@ -14,7 +10,6 @@ import {
   Button,
   Badge,
   Card,
-  EmptyState,
   PageHero,
   SearchBar,
   FilterBar,

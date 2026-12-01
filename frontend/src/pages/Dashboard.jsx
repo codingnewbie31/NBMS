@@ -2,11 +2,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  Zap,
-  PlusCircle,
   Factory,
-  Boxes,
-  BarChart3,  
   DollarSign,
   ClipboardList,
   Package,
